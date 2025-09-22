@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Watermark Identity</title>
+    <meta
+      name="description"
+      content="Add privacy-focused watermark text to your identity documents quickly and securely."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=PT+Sans:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background-color: #020617;
+        color: #f1f5f9;
+        position: relative;
+      }
+
+      .page-gradient {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(
+          to bottom right,
+          #0f172a,
+          #020617 55%,
+          #0f172a
+        );
+        z-index: -10;
+      }
+
+      .page-glow {
+        position: absolute;
+        top: -10rem;
+        left: 50%;
+        width: 600px;
+        height: 24rem;
+        transform: translateX(-50%);
+        background: rgba(6, 182, 212, 0.3);
+        filter: blur(120px);
+        border-radius: 9999px;
+        z-index: -10;
+      }
+
+      .hero {
+        position: relative;
+        padding: 4rem 0;
+      }
+
+      .hero__inner {
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 0 1rem;
+        text-align: center;
+      }
+
+      .hero__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.25rem 1rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(34, 211, 238, 0.4);
+        background: rgba(6, 182, 212, 0.1);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #a5f3fc;
+      }
+
+      .hero__title {
+        margin: 1.5rem 0 1rem;
+        font-size: 2.25rem;
+        line-height: 1.25;
+        font-weight: 600;
+        color: #f8fafc;
+      }
+
+      .hero__subtitle {
+        margin: 0;
+        font-size: 1.125rem;
+        line-height: 1.7;
+        color: #cbd5f5;
+      }
+
+      @media (min-width: 640px) {
+        .hero__title {
+          font-size: 3rem;
+        }
+
+        .hero__subtitle {
+          font-size: 1.25rem;
+        }
+      }
+
+      .main {
+        position: relative;
+        z-index: 10;
+        margin-top: -1.5rem;
+        padding-bottom: 6rem;
+      }
+
+      .main__layout {
+        display: grid;
+        gap: 2rem;
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 0 1rem;
+      }
+
+      @media (min-width: 1024px) {
+        .main__layout {
+          grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+          align-items: flex-start;
+        }
+      }
+
+      .panel {
+        position: relative;
+        border-radius: 1.5rem;
+        overflow: hidden;
+      }
+
+      .panel--controls {
+        order: 2;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(30, 41, 59, 0.7);
+        color: #0f172a;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.4);
+        backdrop-filter: blur(12px);
+        padding: 1.5rem;
+      }
+
+      @media (min-width: 1024px) {
+        .panel--controls {
+          order: 0;
+          padding: 2rem;
+        }
+      }
+
+      .panel__intro {
+        margin-bottom: 1.5rem;
+      }
+
+      .panel__title {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .panel__subtitle {
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        color: #64748b;
+      }
+
+      .controls-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .controls-form__group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .controls-form__grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+
+      @media (min-width: 640px) {
+        .controls-form__grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .controls-form__grid .controls-form__group {
+          grid-column: span 2;
+        }
+      }
+
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #475569;
+      }
+
+      .form-label {
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .form-textarea,
+      .form-select,
+      .form-input {
+        border-radius: 0.75rem;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        color: #334155;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .form-textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      .form-input--code {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .form-select {
+        appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%),
+          linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+        background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 13px) calc(50% - 3px);
+        background-size: 5px 5px, 5px 5px;
+        background-repeat: no-repeat;
+      }
+
+      .form-textarea:focus,
+      .form-select:focus,
+      .form-input:focus {
+        outline: none;
+        border-color: #22d3ee;
+        box-shadow: 0 0 0 4px rgba(165, 243, 252, 0.45);
+      }
+
+      .form-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #64748b;
+      }
+
+      .form-checkbox__input {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 0.375rem;
+        border: 1px solid #cbd5f5;
+        accent-color: #06b6d4;
+      }
+
+      .color-picker {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .color-picker {
+          flex-direction: row;
+          align-items: center;
+        }
+      }
+
+      .color-picker__swatch {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 2.75rem;
+        border-radius: 0.75rem;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .color-picker__swatch:hover {
+        border-color: #67e8f9;
+      }
+
+      .color-picker__field {
+        width: 0;
+        height: 0;
+        padding: 0;
+        border: 0;
+        appearance: none;
+      }
+
+      .color-picker__preview {
+        display: block;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+      }
+
+      .controls-card {
+        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        background: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+        padding: 1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        color: #475569;
+      }
+
+      .controls-card__title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+      }
+
+      .controls-card__inputs {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .form-range {
+        width: 100%;
+        accent-color: #06b6d4;
+      }
+
+      .controls-form__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .controls-form__actions {
+          flex-direction: row;
+        }
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      }
+
+      .button svg {
+        width: 1rem;
+        height: 1rem;
+      }
+
+      .button--ghost {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border-color: rgba(248, 113, 113, 0.7);
+      }
+
+      .button--ghost:hover {
+        background: rgba(239, 68, 68, 0.2);
+      }
+
+      .button--ghost:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(254, 215, 215, 0.6);
+      }
+
+      .button--primary {
+        background: #06b6d4;
+        color: #0f172a;
+        box-shadow: 0 25px 50px -12px rgba(56, 189, 248, 0.45);
+      }
+
+      .button--primary:hover {
+        background: #22d3ee;
+      }
+
+      .button--primary:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(165, 243, 252, 0.55);
+      }
+
+      .button:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+        box-shadow: none;
+      }
+
+      .panel--preview {
+        position: relative;
+        order: 1;
+        padding: 1.75rem;
+        background: linear-gradient(150deg, rgba(15, 23, 42, 0.75), rgba(13, 23, 45, 0.55));
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow: 0 32px 52px -28px rgba(6, 182, 212, 0.28);
+        backdrop-filter: blur(18px);
+      }
+
+      @media (min-width: 1024px) {
+        .panel--preview {
+          order: 0;
+        }
+      }
+
+      .dropzone {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+        padding: 1.75rem;
+        text-align: center;
+        border-radius: 1.35rem;
+        border: 1.5px dashed rgba(148, 163, 184, 0.32);
+        background: rgba(15, 23, 42, 0.42);
+        backdrop-filter: blur(18px);
+        transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .dropzone:hover {
+        border-color: rgba(56, 189, 248, 0.45);
+        background: rgba(15, 23, 42, 0.52);
+        box-shadow: 0 18px 45px -32px rgba(56, 189, 248, 0.45);
+      }
+
+      .dropzone__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 0.9rem;
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(6, 182, 212, 0.05));
+        color: rgba(165, 243, 252, 0.9);
+        border: 1px solid rgba(34, 211, 238, 0.3);
+      }
+
+      .dropzone__icon svg {
+        width: 1.15rem;
+        height: 1.15rem;
+      }
+
+      .dropzone__text {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 500;
+        color: rgba(226, 232, 240, 0.95);
+      }
+
+      .dropzone__button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1.2rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(34, 211, 238, 0.55);
+        background: rgba(6, 182, 212, 0.18);
+        color: #cffafe;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .dropzone__button:hover {
+        transform: translateY(-2px);
+        background: rgba(6, 182, 212, 0.28);
+        border-color: rgba(165, 243, 252, 0.65);
+      }
+
+      .dropzone__info,
+      .dropzone__hint {
+        margin: 0;
+        font-size: 0.75rem;
+        color: rgba(148, 163, 184, 0.8);
+      }
+
+      .dropzone__hint {
+        color: rgba(148, 163, 184, 0.65);
+      }
+
+      .preview-canvas {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 800 / 550;
+        border-radius: 1.45rem;
+        overflow: hidden;
+        border: 1px solid rgba(51, 65, 85, 0.45);
+        background: radial-gradient(circle at top, rgba(15, 118, 110, 0.18), transparent 55%),
+          rgba(2, 6, 23, 0.65);
+        transition: border-color 0.2s ease;
+      }
+
+      .preview-canvas:hover {
+        border-color: rgba(34, 211, 238, 0.45);
+      }
+
+      .change-image-btn {
+        position: absolute;
+        right: 1rem;
+        top: 1rem;
+        z-index: 20;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(34, 211, 238, 0.5);
+        background: rgba(6, 182, 212, 0.2);
+        color: rgba(207, 250, 254, 0.95);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .change-image-btn:hover {
+        transform: translateY(-2px);
+        background: rgba(6, 182, 212, 0.3);
+        border-color: rgba(165, 243, 252, 0.65);
+      }
+
+      .preview-image {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .file-info {
+        position: absolute;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        pointer-events: none;
+        padding: 0.55rem 1.1rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: rgba(2, 6, 23, 0.58);
+        backdrop-filter: blur(12px);
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: rgba(226, 232, 240, 0.85);
+      }
+
+      .main__footnote {
+        max-width: 48rem;
+        margin: 2rem auto 0;
+        padding: 0 1rem;
+        text-align: center;
+        font-size: 0.875rem;
+        color: #94a3b8;
+      }
+
+      .drop-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(2, 6, 23, 0.8);
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: 0.6em;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .pointer-events-none {
+        pointer-events: none !important;
+      }
+
+      .text-cyan-200 {
+        color: #a5f3fc !important;
+      }
+
+      .text-slate-400 {
+        color: #94a3b8 !important;
+      }
+
+      .border-cyan-400\/60 {
+        border-color: rgba(34, 211, 238, 0.6) !important;
+      }
+
+      .border-slate-700\/60 {
+        border-color: rgba(51, 65, 85, 0.6) !important;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .watermark-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        user-select: none;
+        touch-action: none;
+        pointer-events: none;
+      }
+
+      .watermark-wrapper {
+        pointer-events: auto;
+        padding: 0.75rem 1rem;
+        border: 2px dashed transparent;
+        border-radius: 0.85rem;
+        background: rgba(255, 255, 255, 0.35);
+        cursor: move;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .watermark-wrapper.active {
+        border-color: rgba(56, 189, 248, 0.75);
+        background: rgba(56, 189, 248, 0.12);
+      }
+
+      .watermark-text {
+        margin: 0;
+        font-family: "Times New Roman", serif;
+        font-size: 2.25rem;
+        color: #0f172a;
+        opacity: 0.5;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .rotate-handle {
+        position: absolute;
+        top: calc(100% + 0.9rem);
+        padding: 0.45rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: #ffffff;
+        box-shadow: 0 18px 30px -24px rgba(15, 23, 42, 0.9);
+        color: #0f172a;
+        pointer-events: auto;
+        cursor: grab;
+      }
+
+      .rotate-handle:hover {
+        background: #38bdf8;
+        color: #0f172a;
+      }
+
+      .rotate-handle svg {
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-gradient"></div>
+    <div class="page-glow"></div>
+
+    <header class="hero">
+      <div class="hero__inner">
+        <span class="hero__badge">100% client-side</span>
+        <h1 class="hero__title">Watermark Identity</h1>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="main__layout">
+        <section class="panel panel--controls">
+          <input type="file" id="file-input" accept="image/png,image/jpeg" hidden />
+          <div class="panel__intro">
+            <h2 class="panel__title">Watermark Settings</h2>
+            <p class="panel__subtitle">Adjust the text, color, position, and styling to match your document.</p>
+          </div>
+
+          <form class="controls-form" autocomplete="off">
+            <div class="controls-form__group">
+              <label for="watermark-input" class="form-label">Watermark text</label>
+              <textarea
+                id="watermark-input"
+                rows="3"
+                class="form-textarea"
+                placeholder="Verification e-wallet, 10-10-2025"
+              ></textarea>
+              <label class="form-checkbox">
+                <input type="checkbox" id="automatic-watermark" class="form-checkbox__input" />
+                <span>Automatic watermark</span>
+              </label>
+            </div>
+
+            <div class="controls-form__grid">
+              <label class="form-field">
+                <span class="form-label">Font</span>
+                <select id="font-select" class="form-select">
+                  <option value="Times New Roman" selected>Times New Roman</option>
+                  <option value="Arial">Arial</option>
+                  <option value="PT Sans">PT Sans</option>
+                </select>
+              </label>
+
+              <label class="form-field">
+                <span class="form-label">Position</span>
+                <select id="position-select" class="form-select">
+                  <option value="top">Top</option>
+                  <option value="top-left">Top left</option>
+                  <option value="top-right">Top right</option>
+                  <option value="center" selected>Center</option>
+                  <option value="center-left">Center left</option>
+                  <option value="center-right">Center right</option>
+                  <option value="bottom">Bottom</option>
+                  <option value="bottom-left">Bottom left</option>
+                  <option value="bottom-right">Bottom right</option>
+                </select>
+              </label>
+
+              <label class="form-field">
+                <span class="form-label">Size</span>
+                <select id="size-select" class="form-select">
+                  <option value="18">Small</option>
+                  <option value="24">Medium</option>
+                  <option value="36" selected>Large</option>
+                  <option value="48">Extra large</option>
+                  <option value="60">Huge</option>
+                </select>
+              </label>
+
+              <div class="controls-form__group">
+                <span class="form-label">Color</span>
+                <div class="color-picker">
+                  <label for="color-picker" class="color-picker__swatch">
+                    <input
+                      type="color"
+                      id="color-picker"
+                      value="#0f172a"
+                      class="color-picker__field"
+                    />
+                    <span
+                      id="color-preview"
+                      class="color-picker__preview"
+                      style="background-color: #0f172a"
+                    ></span>
+                  </label>
+                  <input
+                    type="text"
+                    id="color-input"
+                    value="#0f172a"
+                    class="form-input form-input--code"
+                    maxlength="7"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="controls-form__grid">
+              <div class="controls-card">
+                <span class="controls-card__title">Rotation</span>
+                <div class="controls-card__inputs">
+                  <input
+                    type="range"
+                    id="rotate-range"
+                    min="-180"
+                    max="180"
+                    step="1"
+                    value="0"
+                    class="form-range"
+                  />
+                  <input
+                    type="number"
+                    id="rotate-number"
+                    min="-180"
+                    max="180"
+                    step="1"
+                    value="0"
+                    class="form-input"
+                  />
+                </div>
+              </div>
+
+              <div class="controls-card">
+                <span class="controls-card__title">Opacity</span>
+                <div class="controls-card__inputs">
+                  <input
+                    type="range"
+                    id="opacity-range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="50"
+                    class="form-range"
+                  />
+                  <input
+                    type="number"
+                    id="opacity-number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="50"
+                    class="form-input"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="controls-form__actions">
+              <button type="button" id="reset-btn" class="button button--ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992m0 0V4.356m0 4.992L5.908 19.44" />
+                </svg>
+                Reset
+              </button>
+              <button type="button" id="download-btn" class="button button--primary" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5A2.25 2.25 0 0 0 5.25 10.5v9A2.25 2.25 0 0 0 7.5 21.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25H15m-3-6v12m0 0 3.75-3.75M12 14.25 8.25 10.5" />
+                </svg>
+                Download
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel panel--preview">
+          <div id="drop-prompt" class="dropzone">
+            <div class="dropzone__icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M16.704 4.153A1 1 0 0 0 15.828 3H4.172a1 1 0 0 0-.876 1.153l1.5 9a1 1 0 0 0 .986.847h8.436a1 1 0 0 0 .986-.847l1.5-9ZM8.5 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm4.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM7 6.25a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 7 6.25Z" />
+              </svg>
+            </div>
+            <p class="dropzone__text">Drag & drop your ID photo here or choose manually</p>
+            <button type="button" id="drop-select" data-select-file class="dropzone__button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M3 3a2 2 0 0 1 2-2h4.586A2 2 0 0 1 11 1.586L15.414 6A2 2 0 0 1 16 7.414V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3Z" />
+              </svg>
+              Choose Image
+            </button>
+            <p class="dropzone__info">Tip: include the purpose and date inside your watermark text</p>
+            <p class="dropzone__hint">Formats: JPG/PNG • Max 5 MB</p>
+          </div>
+
+          <div id="preview-canvas" class="preview-canvas">
+            <button type="button" id="change-image" data-select-file class="change-image-btn hidden">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992m0 0V4.356m0 4.992L4.031 19.865" />
+              </svg>
+              Change Image
+            </button>
+            <img id="preview-image" class="preview-image" alt="Image preview" />
+
+            <div id="watermark-overlay" class="watermark-overlay">
+              <div id="watermark-wrapper" class="watermark-wrapper">
+                <p id="watermark-text" class="watermark-text"></p>
+              </div>
+              <button type="button" id="rotate-handle" class="rotate-handle hidden" aria-label="Rotate watermark">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992m0 0V4.356m0 4.992L4.031 19.865" />
+                </svg>
+              </button>
+            </div>
+
+            <div id="file-info" class="file-info">No file selected</div>
+          </div>
+        </section>
+      </div>
+
+      <p class="main__footnote">
+        Watermark Identity runs entirely on your device. We never upload or store your files. Use a clear
+        watermark so your documents stay easy to verify.
+      </p>
+    </main>
+
+    <div id="drop-overlay" class="drop-overlay hidden">Drop to upload</div>
+
+    <script src="./watermark.js"></script>
+  </body>
+</html>
